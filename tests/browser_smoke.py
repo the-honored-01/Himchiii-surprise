@@ -38,7 +38,7 @@ try:
         page.get_by_role("button", name="Peek at the gift").or_(page.get_by_role("button", name="Open your birthday gift")).click()
         expect(page.locator("#dialog-title")).to_be_visible()
         page.get_by_role("button", name="Close activity").click()
-        page.get_by_role("button", name="Low").click()
+        page.locator('[data-mood="sad"]').click()
         expect(page.locator("#mood-message")).to_contain_text("You do not have to pretend")
         page.get_by_role("button", name="Send me a hug").click()
         page.get_by_role("button", name="Send a hug").click()
