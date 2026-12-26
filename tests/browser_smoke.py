@@ -119,7 +119,7 @@ try:
         assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         expect(phone.get_by_role("heading", name="Hey, Himchi. Come as you are.")).to_be_visible()
         phone.get_by_role("button", name="Anime Personality").click()
-        expect(phone.get_by_role("heading", name="Anime Personality")).to_be_visible()
+        expect(phone.locator("#dialog-title")).to_have_text("Anime Personality")
         phone.get_by_role("button", name="Close activity").click()
         phone.evaluate("window.scrollTo(0,0)")
         phone.screenshot(path=str(Path(tempfile.gettempdir()) / "himchi-mobile.png"), full_page=True)
