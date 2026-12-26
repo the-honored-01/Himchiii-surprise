@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {quizPacks,resultFor,extraLetters,smiles,snackRiddles,oddRounds,roomItems} from '../src/content.js';
-import {initialState,sanitizeState,buyTreasure,treasures,ticWinner,moveTile,solvedPuzzle,makePuzzle,letterCollection} from '../src/model.js';
+import {initialState,sanitizeState,buyTreasure,treasures,ticWinner,moveTile,solvedPuzzle,makePuzzle,letterCollection,outfits,localDateKey,claimDailyGift} from '../src/model.js';
 test('15 distinct quiz packs, each with four real result paths and valid question choices',()=>{
  assert.equal(quizPacks.length,15);assert.equal(new Set(quizPacks.map(p=>p.id)).size,15);
  for(const pack of quizPacks){assert.ok(pack.questions.length>=3);assert.equal(pack.results.length,4);for(const question of pack.questions)assert.equal(question.a.length,4);for(let n=0;n<4;n++)assert.equal(resultFor(pack,pack.questions.map(()=>n)),pack.results[n]);}
@@ -12,3 +12,6 @@ test('treasures can only be purchased once with enough stars',()=>{const base={.
 test('new persistent state validates allowlists and limits journal',()=>{const state=sanitizeState({collectibles:['plush','bad','plush'],room:{wall:'sage',plush:'🧸',decor:'bad'},journal:[{date:'2027-01-01',text:'x'.repeat(500)},null]});assert.deepEqual(state.collectibles,['plush']);assert.deepEqual(state.room,{wall:'sage',plush:'🧸',decor:'💐'});assert.equal(state.journal[0].text.length,400);assert.equal(state.journal.length,1);assert.equal(roomItems.walls.length,4);});
 test('tic-tac-toe detects rows, columns, diagonals and draws',()=>{assert.equal(ticWinner(['🐰','🐰','🐰','','','','','','']),'🐰');assert.equal(ticWinner(['🌷','','','🌷','','','🌷','','']),'🌷');assert.equal(ticWinner(['🐰','','','','🐰','','','','🐰']),'🐰');assert.equal(ticWinner(['X','O','X','X','X','O','O','X','O']),'draw');assert.equal(ticWinner(Array(9).fill('')),null);});
 test('puzzle permits adjacent moves only and shuffles to a valid non-solved board',()=>{const start=[1,2,3,4,5,6,7,8,0];assert.ok(solvedPuzzle(start));assert.equal(moveTile(start,0),null);const next=moveTile(start,7);assert.deepEqual(next,[1,2,3,4,5,6,7,0,8]);assert.deepEqual(moveTile(next,8),start);for(let i=0;i<20;i++){const board=makePuzzle();assert.equal(solvedPuzzle(board),false);assert.deepEqual([...board].sort((a,b)=>a-b),[0,1,2,3,4,5,6,7,8]);}});
+
+test('daily gift gives exactly three stars once per date and renews the next day',()=>{const day=new Date(2027,1,26,8);const first=claimDailyGift(initialState(),day);assert.equal(first.stars,3);assert.equal(first.dailyGift,'2027-02-26');assert.equal(claimDailyGift(first,new Date(2027,1,26,20)),null);assert.equal(claimDailyGift(first,new Date(2027,1,27)).stars,6);assert.equal(localDateKey(day),'2027-02-26');});
+test('all 20 distinct outfits persist correctly',()=>{assert.equal(new Set(outfits).size,20);for(const outfit of outfits)assert.equal(sanitizeState({outfit}).outfit,outfit);});

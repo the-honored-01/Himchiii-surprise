@@ -22,3 +22,6 @@ More quiz packs, illustrated worlds, outfits, and narrative chapters can be adde
 
 ## Version 1.2
 17 explorable rooms, 15 original mini-games, 15 four-result quiz packs, 30 letters, 40 rotating smiles, 12 collectible virtual treasures, an illustrated café, a customizable room, an imaginary chocolate maker, and a locally stored notebook. No network calls are made by activity interactions; the Melody Room opens explicit third-party song-search links. The gift is not a private website, and birthday content is client-side.
+
+## Version 1.3
+An optional three-chapter animated welcome, world filters, surprise room picker, daily three-star gift, twenty bunny outfits, and a short original AI-generated garden instrumental. The track starts only on an explicit click and can be paused anytime; the Spotify search links are separate.

@@ -1,4 +1,4 @@
-import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes, treasures, buyTreasure, ticWinner, moveTile, solvedPuzzle, makePuzzle } from './model.js';
+import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes, treasures, buyTreasure, ticWinner, moveTile, solvedPuzzle, makePuzzle, outfits, localDateKey, claimDailyGift } from './model.js';
 import {quizPacks,resultFor,extraLetters,smiles,snackRiddles,oddRounds,roomItems} from './content.js';
 
 const $ = (s, root=document) => root.querySelector(s);
@@ -12,9 +12,10 @@ function updateUI(){
   document.body.classList.toggle('night',state.theme==='night');
   $('#theme').textContent=state.theme==='night'?'☀':'☾';
   $('#theme').setAttribute('aria-label',state.theme==='night'?'Switch to day mode':'Switch to night mode');
+  if($('#daily-caption')){$('#daily-caption').textContent=state.dailyGift===localDateKey()?'Your tiny gift has been opened. Come back another day for a new one.':'Bunny has wrapped something small and sweet.';$('#daily-button').textContent=state.dailyGift===localDateKey()?'See today’s note ♡':'Open today’s gift ✦';}
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{} updateUI();}
-function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2900);}
+function notify(message){const target=dialog.open?$('#dialog-toast'):toast;toast.classList.remove('show');$('#dialog-toast').classList.remove('show');target.textContent=message;target.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>target.classList.remove('show'),2900);}
 function reward(n,message){state.stars+=n;save();notify('✦ +'+n+' stars · '+message);}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -22,7 +23,7 @@ function confetti(){
 }
 function clearActivity(){for(const fn of cleanups)fn();cleanups=[];}
 function shell(icon,title,intro=''){
-  clearActivity();content.innerHTML='';
+  clearActivity();content.innerHTML='';dialog.scrollTop=0;
   const marker=document.createElement('span');marker.className='modal-icon';marker.textContent=icon;marker.setAttribute('aria-hidden','true');
   const heading=document.createElement('h2');heading.className='modal-title';heading.id='dialog-title';heading.textContent=title;
   content.append(marker,heading);
@@ -39,7 +40,7 @@ function openActivity(id){
   activeActivity=id;activities[id]();$('#close-dialog').focus();
 }
 $('#close-dialog').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{clearActivity();content.innerHTML='';activeActivity=null;previousFocus?.focus();});
+dialog.addEventListener('close',()=>{clearActivity();content.innerHTML='';activeActivity=null;$('#dialog-toast').classList.remove('show');previousFocus?.focus({preventScroll:true});});
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openActivity(b.dataset.open)));
 $('#theme').addEventListener('click',()=>{state.theme=state.theme==='day'?'night':'day';save();});
@@ -68,7 +69,7 @@ function bunny(){
   actions(btn('Pet bunny ♡',()=>{state.pets++;save();drawStats();status.textContent=['Prrrr… best human ever.','I am a professional cuddle recipient.','Ma’am, I am a bunny, not a touchscreen.'][state.pets%3];if(state.pets%5===0){reward(2,'Bunny feels very loved!');confetti();}}),btn('Feed carrot 🥕',()=>{state.feeds++;save();drawStats();status.textContent='Finally. I was about to file a complaint.';if(state.feeds%5===0)reward(2,'Happy little bunny!');},'soft-button'));
   const label=el('label','label-small','Name your bunny');label.htmlFor='bunny-name';const input=el('input','field');input.id='bunny-name';input.maxLength=24;input.value=state.bunnyName;content.append(label,input);
   actions(btn('Save name',()=>{const v=input.value.trim();if(!v){status.textContent='A tiny name is required!';return;}state.bunnyName=v.slice(0,24);save();name.textContent=state.bunnyName;status.textContent='A name fit for royalty!';},'soft-button'));
-  content.append(el('p','label-small','Choose an outfit'));const pick=el('div','emoji-picker');for(const icon of ['🎀','👑','🌸','🎩']){const opt=btn(icon,()=>{state.outfit=icon;save();outfit.textContent=icon;$$('button',pick).forEach(b=>{b.classList.toggle('active',b===opt);b.setAttribute('aria-pressed',b===opt?'true':'false');});},state.outfit===icon?'active':'');opt.setAttribute('aria-label','Wear '+icon);opt.setAttribute('aria-pressed',String(state.outfit===icon));pick.append(opt);}content.append(pick);
+  content.append(el('p','label-small','Choose an outfit'));const pick=el('div','emoji-picker');for(const icon of outfits){const opt=btn(icon,()=>{state.outfit=icon;save();outfit.textContent=icon;$$('button',pick).forEach(b=>{b.classList.toggle('active',b===opt);b.setAttribute('aria-pressed',b===opt?'true':'false');});},state.outfit===icon?'active':'');opt.setAttribute('aria-label','Wear '+icon);opt.setAttribute('aria-pressed',String(state.outfit===icon));pick.append(opt);}content.append(pick);
 }
 function garden(){
   shell('💐','Secret Garden','Pick up to twelve flowers and make a little bouquet.');
@@ -141,7 +142,8 @@ function music(){
   shell('🎧','Melody Room','A little listening corner for Arijit Singh fans. Open your favorite songs in a separate tab.');
   const songs=[['O Maahi','Dreamy'],['Heeriye','Warm'],['Apna Bana Le','Cozy'],['Ilahi','Adventurous'],['Kesariya','Magical'],['Chaleya','Playful'],['Khairiyat','Caring']];
   const list=el('div','song-list');for(const [song,mood] of songs){const link=el('a');link.href='https://open.spotify.com/search/'+encodeURIComponent(song+' Arijit Singh');link.target='_blank';link.rel='noopener noreferrer';const d=el('div');d.append(el('strong','',song),el('small','',mood+' · Search on Spotify'));link.append(d,el('span','','↗'));list.append(link);}content.append(list);
-  note('Music opens on Spotify. No recordings are hosted here.');
+  note('Arijit Singh songs open on Spotify. The garden theme below is an original instrumental, not an Arijit Singh track.');
+  actions(btn('Play or pause original garden theme ♫',toggleMusic,'soft-button'));
 }
 function galaxy(){
   shell('🌙','Wishing Galaxy','Write a little wish and let it live among your stars. Wishes stay only in this browser; shared devices are not private.');
@@ -335,7 +337,35 @@ function slidePuzzle(){
  actions(btn('New puzzle',slidePuzzle,'soft-button'),btn('Back to arcade',games,'soft-button'));
 }
 
-const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal};
+
+const gardenAudio=$('#garden-audio');gardenAudio.volume=.35;
+function audioUI(){const control=$('#music-toggle');control.textContent=gardenAudio.paused?'♫':'Ⅱ';control.setAttribute('aria-label',gardenAudio.paused?'Play original garden music':'Pause original garden music');control.setAttribute('aria-pressed',String(!gardenAudio.paused));}
+async function toggleMusic(){if(gardenAudio.paused){try{await gardenAudio.play();notify('Original garden music is playing.');}catch{notify('Could not play the garden theme. Try the music button again.');}}else{gardenAudio.pause();notify('Garden music paused.');}audioUI();}
+$('#music-toggle').addEventListener('click',toggleMusic);gardenAudio.addEventListener('play',audioUI);gardenAudio.addEventListener('pause',audioUI);
+audioUI();
+for(const filter of $$('[data-filter]'))filter.addEventListener('click',()=>{for(const b of $$('[data-filter]')){b.classList.toggle('active',b===filter);b.setAttribute('aria-pressed',String(b===filter));}for(const card of $$('.world-card'))card.hidden=filter.dataset.filter!=='all'&&card.dataset.category!==filter.dataset.filter;});
+$('#surprise-world').addEventListener('click',()=>{const visible=$$('.world-card').filter(c=>!c.hidden);if(visible.length)openActivity(visible[Math.floor(Math.random()*visible.length)].dataset.open);});
+function welcome(){
+ let chapter=0;
+ const scenes=[
+  ['🐰','Himchi? Is that you?','I have been waiting! Someone planned a little universe filled with your favorite things. Apparently I am in charge of the carrots.'],
+  ['💐','A place for the little things','We have flowers, chocolate, anime, ramen, momos and tiny adventures. Take only the parts that make your day a little brighter.'],
+  ['🏮','A light in the quiet','On a happy day or a quiet one, the little lantern is here whenever you feel like visiting. Come as you are, and stay as long as you like.']
+ ];
+ function scene(){const item=scenes[chapter];shell(item[0],item[1],item[2]);const art=el('img','story-art');art.src='./assets/garden.webp';art.alt='A glowing storybook garden at dusk';content.append(art);
+ const dots=el('div','story-steps');dots.setAttribute('aria-label','Chapter '+(chapter+1)+' of '+scenes.length);for(let i=0;i<scenes.length;i++)dots.append(el('span',i===chapter?'active':''));content.append(dots);
+ actions(btn(chapter===2?'Wander into the universe ✨':'Next chapter ✦',()=>{if(chapter<2){chapter++;scene();}else{dialog.close();$('#worlds').scrollIntoView({behavior:'smooth'});}}),btn('Skip to the worlds',()=>{dialog.close();$('#worlds').scrollIntoView({behavior:'smooth'});},'soft-button'));}
+ scene();
+}
+function daily(){
+ shell('🎁','A little gift for today','Bunny has wrapped a tiny virtual surprise, simply because.');
+ const stamp=localDateKey();let n=0;for(const ch of stamp)n=(n*31+ch.charCodeAt(0))>>>0;
+ const message=smiles[n%smiles.length];const card=el('div','smile-card',message);content.append(card);
+ if(state.dailyGift===stamp){note('Your 3 virtual stars have already been collected today. The little message is always available.');return;}
+ const status=note('Open your tiny gift to collect 3 virtual stars.');
+ const gift=btn('Unwrap my gift 🎀',()=>{const claimed=claimDailyGift(state);if(!claimed){status.textContent='Already collected today.';return;}state=claimed;save();gift.disabled=true;gift.textContent='Gift opened ♡';status.textContent='Three little stars are now part of your universe.';notify('✦ +3 stars · A gift for today!');confetti();});actions(gift);
+}
+const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal,welcome,daily};
 updateUI();
 updateBirthday();
-setInterval(updateBirthday,60000);
+setInterval(()=>{updateBirthday();updateUI();},60000);

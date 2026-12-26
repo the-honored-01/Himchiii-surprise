@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'little-universe-v1';
-export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[], collectibles:[], room:{wall:'rose',plush:'🐰',decor:'💐'}, journal:[]});
+export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[], collectibles:[], room:{wall:'rose',plush:'🐰',decor:'💐'}, journal:[], dailyGift:''});
 export const moods = {
   happy:'Look at you, bringing sunshine into the room! Save a little moment of today for yourself. ☀️',
   sad:'You do not have to pretend to be okay. A tiny soft moment is enough for now. Here is a big virtual hug. 🫂',
@@ -29,7 +29,7 @@ export function sanitizeState(value) {
   for(const key of ['stars','hugs','pets','feeds']) if(Number.isSafeInteger(value[key])&&value[key]>=0)base[key]=value[key];
   if(typeof value.bunnyName==='string'&&value.bunnyName.trim())base.bunnyName=value.bunnyName.trim().slice(0,24);
   if(value.theme==='night')base.theme='night';
-  if(['🎀','👑','🌸','🎩'].includes(value.outfit))base.outfit=value.outfit;
+  if(outfits.includes(value.outfit))base.outfit=value.outfit;
   if(Array.isArray(value.bouquet))base.bouquet=value.bouquet.filter(f=>['🌷','🌹','🌻','🌼','🪻','🪷'].includes(f)).slice(0,12);
   if(Array.isArray(value.wishes))base.wishes=value.wishes.filter(w=>typeof w==='string').map(w=>w.slice(0,240)).slice(-20);
   if(Array.isArray(value.collectibles))base.collectibles=[...new Set(value.collectibles.filter(id=>treasures.some(t=>t.id===id)))];
@@ -39,6 +39,7 @@ export function sanitizeState(value) {
     if(['💐','🎧','🍫','🌙'].includes(value.room.decor))base.room.decor=value.room.decor;
   }
   if(Array.isArray(value.journal))base.journal=value.journal.filter(v=>v&&typeof v.text==='string'&&typeof v.date==='string').slice(-30).map(v=>({text:v.text.slice(0,400),date:v.date.slice(0,30)}));
+  if(typeof value.dailyGift==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.dailyGift))base.dailyGift=value.dailyGift;
   return base;
 }
 export function shuffle(array,random=Math.random) {
@@ -110,3 +111,7 @@ export function makePuzzle(random=Math.random){
  if(solvedPuzzle(board))board=moveTile(board,7);
  return board;
 }
+
+export const outfits=['🎀','👑','🌸','🎩','🌻','🪻','🍓','🍒','⭐','🌙','🦋','🎧','🍫','🥕','🧣','🧢','🕶️','🎄','💐','💖'];
+export function localDateKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
+export function claimDailyGift(s,date=new Date()){const key=localDateKey(date);if(s.dailyGift===key)return null;return {...s,dailyGift:key,stars:s.stars+3};}
