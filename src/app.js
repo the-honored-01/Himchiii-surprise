@@ -1,4 +1,5 @@
-import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes, treasures, buyTreasure, ticWinner, moveTile, solvedPuzzle, makePuzzle, outfits, localDateKey, claimDailyGift } from './model.js';
+import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes, treasures, buyTreasure, ticWinner, moveTile, solvedPuzzle, makePuzzle, outfits, localDateKey, claimDailyGift, capsuleInfo, nextHug } from './model.js';
+import {createGiftExperiences} from './gifts.js';
 import {quizPacks,resultFor,extraLetters,smiles,snackRiddles,oddRounds,roomItems} from './content.js';
 
 const $ = (s, root=document) => root.querySelector(s);
@@ -9,12 +10,17 @@ const dialog=$('#activity-dialog'), content=$('#dialog-content'), toast=$('#toas
 let cleanups=[], toastTimer, activeActivity, previousFocus;
 function updateUI(){
   $('#star-count').textContent=state.stars;
+  $('#hug-total').textContent='♡ '+state.hugs+' hugs received';
+  $('#lantern-progress').textContent=state.gifts.lanterns===6?'Revisit your lights →':state.gifts.lanterns?state.gifts.lanterns+' / 6 lights lit →':'Start the journey →';
+  $('#letter-progress').textContent=state.gifts.openedLetters.length?'♡ '+state.gifts.openedLetters.length+' / 30 opened →':'Choose an envelope →';
+  $('#capsule-progress').textContent=capsuleInfo().unlocked?'Unwrap your gift →':'See the countdown →';
   document.body.classList.toggle('night',state.theme==='night');
   $('#theme').textContent=state.theme==='night'?'☀':'☾';
   $('#theme').setAttribute('aria-label',state.theme==='night'?'Switch to day mode':'Switch to night mode');
   if($('#daily-caption')){$('#daily-caption').textContent=state.dailyGift===localDateKey()?'Your tiny gift has been opened. Come back another day for a new one.':'Bunny has wrapped something small and sweet.';$('#daily-button').textContent=state.dailyGift===localDateKey()?'See today’s note ♡':'Open today’s gift ✦';}
 }
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{} updateUI();}
+function storedHugs(){try{return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))).hugs;}catch{return 0;}}
+function save(){try{state.hugs=Math.max(state.hugs,storedHugs());localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{} updateUI();}
 function notify(message){const target=dialog.open?$('#dialog-toast'):toast;toast.classList.remove('show');$('#dialog-toast').classList.remove('show');target.textContent=message;target.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>target.classList.remove('show'),2900);}
 function reward(n,message){state.stars+=n;save();notify('✦ +'+n+' stars · '+message);}
 function confetti(){
@@ -23,7 +29,7 @@ function confetti(){
 }
 function clearActivity(){for(const fn of cleanups)fn();cleanups=[];}
 function shell(icon,title,intro=''){
-  clearActivity();content.innerHTML='';dialog.scrollTop=0;
+  clearActivity();dialog.classList.remove('gift-mode');content.innerHTML='';dialog.scrollTop=0;
   const marker=document.createElement('span');marker.className='modal-icon';marker.textContent=icon;marker.setAttribute('aria-hidden','true');
   const heading=document.createElement('h2');heading.className='modal-title';heading.id='dialog-title';heading.textContent=title;
   content.append(marker,heading);
@@ -49,16 +55,15 @@ $$('[data-mood]').forEach(b=>b.addEventListener('click',()=>{
   const msg=$('#mood-message');msg.hidden=false;msg.textContent=moods[b.dataset.mood];
   if(b.dataset.mood==='happy')confetti();
 }));
-$('#reset-progress').addEventListener('click',()=>{
-  if(!confirm('Reset all stars, bunny progress, bouquets and wishes on this device?'))return;
-  state=initialState();save();$$('[data-mood]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});$('#mood-message').hidden=true;notify('Your little universe has a fresh start.');
-});
 function hug(){
+  state.hugs=Math.max(state.hugs,storedHugs());save();
   shell('🫂','Hug delivery service','One free virtual hug, whenever you need it. No reason required.');
-  const display=el('div','result');display.append(el('span','icon','💗'),el('h3','','Hugs received: '+state.hugs));content.append(display);
+  const delivery=el('div','hug-delivery');
+  const art=el('img');art.src='./assets/garden.webp';art.alt='A fluffy bunny bringing a little comfort';delivery.append(art,el('span','hug-spark h1','♡'),el('span','hug-spark h2','♡'),el('span','hug-spark h3','♡'));
+  const display=el('div','hug-counter');display.append(el('span','', '♡'),el('h3','','Hugs received: '+state.hugs));delivery.append(display);content.append(delivery);
   const text=note('You are allowed to have a quiet, soft day.');
   const messages=['A hug for the times you feel a little tired.','A hug for your wonderful, imperfect self.','A hug just because. No explanations needed.','A bonus hug from the tiny bunny!'];
-  actions(btn('Send a hug ♡',()=>{state.hugs++;save();display.lastChild.textContent='Hugs received: '+state.hugs;text.textContent=messages[(state.hugs-1)%messages.length];confetti();}));
+  actions(btn('Send a hug ♡',()=>{state.hugs=nextHug(state.hugs,storedHugs());save();display.lastChild.textContent='Hugs received: '+state.hugs;text.textContent=messages[(state.hugs-1)%messages.length];delivery.classList.remove('hugged');void delivery.offsetWidth;delivery.classList.add('hugged');confetti();}));
 }
 function bunny(){
   shell('','Bunny Kingdom','Your tiny companion is very excited to see you.');
@@ -81,12 +86,23 @@ function garden(){
   actions(btn('Finish bouquet ✨',()=>{if(!state.bouquet.length){status.textContent='Add a flower first!';return;}status.textContent='A bouquet as lovely as its maker. ♡';confetti();},'primary'),btn('Remove last',()=>{state.bouquet.pop();save();draw();},'soft-button'),btn('Clear',()=>{state.bouquet=[];save();draw();},'soft-button'));
 }
 function cafe(){
-  shell('🍜','The Cozy Café','Welcome to the bunny-run café! Choose your comfort order.');
+  shell('🍜','The Cozy Café','Choose a snack, prepare it with Bunny Chef, and receive your tiny order.');
   const image=el('img','cafe-art');image.src='./assets/cafe.webp';image.alt='Original illustration of a bunny chef in a warm café';content.append(image);
-  const menu=[['🍜','Midnight ramen','Warm, steamy ramen for a cozy evening.'],['🥟','Momo mountain','A plate full of delicious imaginary momos.'],['🍫','Emergency chocolate','A little box of your favorite kind of sweetness.']];
+  const menu=[['🍜','Midnight ramen','Warm, steamy ramen for a cozy evening.',['🥚','🌽','🧅']],['🥟','Momo mountain','A plate full of delicious imaginary momos.',['🌶️','🥣','🌿']],['🍫','Emergency chocolate','A little box of your favorite kind of sweetness.',['🍓','🍪','🥜']]];
   const list=stack();const status=note('Bunny chef: “No bills here. Just good vibes.”');
-  menu.forEach(([icon,title,msg])=>list.append(btn(icon+'  '+title,()=>{status.textContent=msg+' Bunny chef says: made especially for you!';confetti();},'choice')));
-  actions(btn('Chef’s surprise ✦',()=>{status.textContent=menu[Math.floor(Math.random()*menu.length)][2]+' Plus a bonus chocolate!';},'soft-button'));
+  const counter=el('div','cafe-counter');counter.hidden=true;content.append(counter);
+  function prepare(item){
+    counter.hidden=false;counter.replaceChildren();
+    const tray=el('div','cafe-tray');tray.append(el('span','cafe-dish',item[0]));
+    const toppings=el('div','cafe-toppings');tray.append(toppings);counter.append(tray);
+    let added=[];status.textContent=item[2]+' Pick your extras, then ring the bell!';
+    const extras=el('div','cafe-extras');
+    for(const extra of item[3]){const b=btn(extra,()=>{if(added.includes(extra))return;added.push(extra);b.disabled=true;toppings.append(el('span','reveal-in',extra));},'soft-button');b.setAttribute('aria-label','Add extra '+extra);extras.append(b);}
+    const serve=btn('Ring the bell 🔔',()=>{serve.disabled=true;for(const b of extras.children)b.disabled=true;tray.classList.add('served');status.textContent='Order ready! Bunny chef made your '+item[1].toLowerCase()+' especially for you. No bills, only smiles.';serve.textContent='Served ♡';confetti();});
+    counter.append(extras,serve);
+  }
+  menu.forEach(item=>list.append(btn(item[0]+'  '+item[1],()=>prepare(item),'choice')));
+  actions(btn('Chef’s surprise ✦',()=>prepare(menu[Math.floor(Math.random()*menu.length)]),'soft-button'));
 }
 function quiz(pack=quizPacks[0]){
   let answers=[];
@@ -104,10 +120,11 @@ function quiz(pack=quizPacks[0]){
   }
   step();
 }
-function letters(){
-  shell('💌','Little Letters','Choose an envelope that feels right for today.');
-  const list=stack();[...letterCollection,...extraLetters].forEach(([title,body])=>list.append(btn('✉  '+title,()=>{shell('💌',title);content.append(el('div','letter-body',body));actions(btn('Back to letters',letters,'soft-button'));},'choice')));
-}
+const giftExperiences=createGiftExperiences({el,btn,actions,note,content,dialog,shell,save,getState:()=>state,confetti,cleanup:fn=>cleanups.push(fn),open:openActivity});
+function letters(){giftExperiences.mailbox();}
+function lantern(){giftExperiences.lantern();}
+function scrapbook(){giftExperiences.scrapbook();}
+function capsule(){giftExperiences.capsule();}
 function secret(){
   shell('🏮','A little light for you','An open door, whenever you happen to need it.');
   const l=el('div','letter-body','Hey Himchi,\n\nSome people have a way of making ordinary moments feel a little brighter. I thought you deserved a little corner of the world that does the same for you.\n\nOn happy days, I hope this place makes you laugh. On the quiet ones, I hope it brings you a little warmth. And if you ever feel like talking, you can always say hello. I would be happy to listen, whether it is about something important or just a random anime episode.\n\nThere is nothing you have to say back. I simply hope you remember that you deserve thoughtful things, even on the most ordinary days.\n\nP.S. Bunny says the door stays open. And there are imaginary momos in the kitchen.');
@@ -366,7 +383,7 @@ function daily(){
  const status=note('Open your tiny gift to collect 3 virtual stars.');
  const gift=btn('Unwrap my gift 🎀',()=>{const claimed=claimDailyGift(state);if(!claimed){status.textContent='Already collected today.';return;}state=claimed;save();gift.disabled=true;gift.textContent='Gift opened ♡';status.textContent='Three little stars are now part of your universe.';notify('✦ +3 stars · A gift for today!');confetti();});actions(gift);
 }
-const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal,welcome,daily};
+const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal,welcome,daily,lantern,scrapbook,capsule};
 updateUI();
 updateBirthday();
 setInterval(()=>{updateBirthday();updateUI();},60000);

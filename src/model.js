@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'little-universe-v1';
-export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[], collectibles:[], room:{wall:'rose',plush:'🐰',decor:'💐'}, journal:[], dailyGift:''});
+export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[], collectibles:[], room:{wall:'rose',plush:'🐰',decor:'💐'}, journal:[], dailyGift:'',gifts:{lanterns:0,openedLetters:[],favoriteLetters:[],scrapbookPage:0,scrapbookNote:'',scrapbookSticker:'🌷',capsuleReveals:0}});
 export const moods = {
   happy:'Look at you, bringing sunshine into the room! Save a little moment of today for yourself. ☀️',
   sad:'You do not have to pretend to be okay. A tiny soft moment is enough for now. Here is a big virtual hug. 🫂',
@@ -40,6 +40,18 @@ export function sanitizeState(value) {
   }
   if(Array.isArray(value.journal))base.journal=value.journal.filter(v=>v&&typeof v.text==='string'&&typeof v.date==='string').slice(-30).map(v=>({text:v.text.slice(0,400),date:v.date.slice(0,30)}));
   if(typeof value.dailyGift==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.dailyGift))base.dailyGift=value.dailyGift;
+  const g=value.gifts;
+  if(g&&typeof g==='object'){
+    const bounded=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
+    const ids=v=>Array.isArray(v)?[...new Set(v.filter(i=>Number.isInteger(i)&&i>=0&&i<30))]:[];
+    base.gifts.lanterns=bounded(g.lanterns,6);
+    base.gifts.openedLetters=ids(g.openedLetters);
+    base.gifts.favoriteLetters=ids(g.favoriteLetters).filter(i=>base.gifts.openedLetters.includes(i));
+    base.gifts.scrapbookPage=bounded(g.scrapbookPage,5);
+    if(typeof g.scrapbookNote==='string')base.gifts.scrapbookNote=g.scrapbookNote.slice(0,240);
+    if(scrapbookStickers.includes(g.scrapbookSticker))base.gifts.scrapbookSticker=g.scrapbookSticker;
+    base.gifts.capsuleReveals=bounded(g.capsuleReveals,4);
+  }
   return base;
 }
 export function shuffle(array,random=Math.random) {
@@ -115,3 +127,15 @@ export function makePuzzle(random=Math.random){
 export const outfits=['🎀','👑','🌸','🎩','🌻','🪻','🍓','🍒','⭐','🌙','🦋','🎧','🍫','🥕','🧣','🧢','🕶️','🎄','💐','💖'];
 export function localDateKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
 export function claimDailyGift(s,date=new Date()){const key=localDateKey(date);if(s.dailyGift===key)return null;return {...s,dailyGift:key,stars:s.stars+3};}
+
+// The one-time gift is fixed to her upcoming birthday, midnight in India.
+export const CAPSULE_UNLOCK=Date.parse('2027-02-26T00:00:00+05:30');
+export const scrapbookStickers=['🌷','🐰','🍫','🍜','🥟','🌙','🎧','✨'];
+export function capsuleInfo(now=Date.now()){
+  const remaining=Math.max(0,CAPSULE_UNLOCK-Number(now));
+  const seconds=Math.ceil(remaining/1000);
+  return {unlocked:remaining===0,days:Math.floor(seconds/86400),hours:Math.floor(seconds/3600)%24,minutes:Math.floor(seconds/60)%60,seconds:seconds%60};
+}
+export function nextHug(current,stored){
+  return Math.min(Number.MAX_SAFE_INTEGER,Math.max(current,stored)+1);
+}

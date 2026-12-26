@@ -29,6 +29,9 @@ jobs:
           path: |
             /tmp/himchi-desktop.png
             /tmp/himchi-mobile.png
+            /tmp/himchi-gifts.png
+            /tmp/himchi-lantern.png
+            /tmp/himchi-mobile-letter.png
           retention-days: 5
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

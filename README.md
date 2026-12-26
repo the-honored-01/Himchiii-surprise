@@ -28,3 +28,6 @@ An optional three-chapter animated welcome, world filters, surprise room picker,
 
 ## Version 1.3.1
 Dream Cinema remains an accessible room, but no video is loaded or played. The original assets are unchanged. Future images may use properly licensed external rabbit photography, with attribution when required.
+
+## Version 1.4 — The Little Gift Collection
+Four original, interactive gift journeys inspired by general digital-gift ideas: a six-light trail revealing a letter, a mailbox of 30 individually sealed letters with favorites and open history, a six-page album with an editable local-only keepsake, and a one-time birthday capsule with four sequential reveals. The 26 February 2027 capsule opens at midnight India time, based on the viewer's clock; it is a playful client-side reveal, not a secure lock or secret. The existing storage key and hug count are retained, including on upgrade; no global reset control is exposed. The hug scene and café now show visible animated feedback and the café offers topping selection and serving. Existing media stays unchanged, and no video is loaded.

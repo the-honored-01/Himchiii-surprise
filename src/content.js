@@ -53,7 +53,7 @@ export const quizPacks=[
  q('Pick something inviting.','Soft blanket','A silly game','A garden','A notebook'),
  q('What sounds nice?','A hot drink','Laughing at a bunny joke','Watching petals fall','Writing a wish'),
  q('How much energy do you have?','Just a little','Enough for some fun','Enough for gentle exploration','Enough to reflect')],
- results:[r('🧸','A Cozy Pause','A warm drink and a quiet moment might feel nice.'),r('🎡','A Playful Break','Try one little game for a bit of fun.'),r('💐','A Gentle Garden','Make a bouquet or watch the garden film.'),r('🌙','A Calm Moment','Write a small wish if you feel like it.')]},
+ results:[r('🧸','A Cozy Pause','A warm drink and a quiet moment might feel nice.'),r('🎡','A Playful Break','Try one little game for a bit of fun.'),r('💐','A Gentle Garden','Make a bouquet or explore the garden.'),r('🌙','A Calm Moment','Write a small wish if you feel like it.')]},
  {id:'cat',icon:'🐱',title:'Which Cat Are You?',intro:'A very serious research project by a bunny.',questions:[
  q('Your cat kingdom is…','A sunbeam','A cardboard box','A windowsill','A secret cupboard'),
  q('Select a cat activity.','Nap','Chase a toy','Watch the birds','Investigate a bag'),

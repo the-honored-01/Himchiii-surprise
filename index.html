@@ -14,7 +14,7 @@
   <a href="#main" class="skip">Skip to adventures</a>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Little Universe home"><span class="brand-mark">✿</span><span>little universe<small> FOR HIMCHI</small></span></a>
-    <nav aria-label="Main navigation"><a href="#worlds">Explore</a><a href="#mood">Check in</a><a href="#bunny">Bunny</a></nav>
+    <nav aria-label="Main navigation"><a href="#gifts">Gifts</a><a href="#worlds">Explore</a><a href="#mood">Check in</a><a href="#bunny">Bunny</a></nav>
     <div class="top-actions">
       <div class="stars" aria-label="Stars collected"><span>✦</span> <strong id="star-count">0</strong></div>
       <button id="music-toggle" class="round-button" aria-label="Play original garden music" title="Original garden music">♫</button>
@@ -31,6 +31,15 @@
         <p class="hero-foot"><span class="tiny-dot"></span> Whenever you need a little light, this place is here.</p>
       </div>
       <div class="hero-art"><img src="./assets/garden.webp" alt="A fluffy rabbit in a magical flower garden at peach-colored sunset" fetchpriority="high"><div class="art-fade"></div><div class="art-particles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="image-caption"><span class="caption-icon">🐰</span><div> Your tiny guide is here!<small> Professional carrot enthusiast</small></div></div><button class="film-button" data-open="cinema" aria-label="Open Dream Cinema">🎞</button></div>
+    </section>
+    <section id="gifts" class="gift-section" aria-labelledby="gift-heading">
+      <div class="section-heading"><div><span class="eyebrow">A LITTLE SOMETHING FROM ME</span><h2 id="gift-heading">Four gifts, made just for you.</h2></div><p>Unwrap them at your own pace. Come back whenever you like.</p></div>
+      <div class="gift-grid">
+        <button class="gift-card gift-lantern" data-open="lantern"><div class="gift-preview lantern-preview" aria-hidden="true"><i class="preview-moon"></i><span class="preview-lantern one">✦</span><span class="preview-lantern two">✧</span><span class="preview-lantern three">✦</span><span class="preview-hill"></span></div><div class="gift-copy"><h3>A light for you</h3><p>Light six stars to discover a hidden message.</p><span id="lantern-progress">Start the journey →</span></div></button>
+        <button class="gift-card gift-mail" data-open="letters"><div class="gift-preview mail-preview" aria-hidden="true"><i class="preview-paper"></i><i class="preview-envelope"><b>♡</b></i><span>✿</span></div><div class="gift-copy"><h3>Open when…</h3><p>Thirty sealed letters for different kinds of days.</p><span id="letter-progress">Choose an envelope →</span></div></button>
+        <button class="gift-card gift-scrapbook" data-open="scrapbook"><div class="gift-preview scrapbook-preview" aria-hidden="true"><div class="preview-book"><img src="./assets/garden.webp" alt="" loading="lazy"><span>little joys ♡</span></div><div class="preview-snapshot"><img src="./assets/cafe.webp" alt="" loading="lazy"></div></div><div class="gift-copy"><h3>The little joys album</h3><p>Flip through a scrapbook of things you love.</p><span>Turn the first page →</span></div></button>
+        <button class="gift-card gift-capsule" data-open="capsule"><div class="gift-preview capsule-preview" aria-hidden="true"><div class="preview-gift"><i></i><b>♡</b></div><span>✧</span><span>✦</span></div><div class="gift-copy"><h3>For February 26</h3><p>A birthday time capsule, sealed until your day.</p><span id="capsule-progress">See the countdown →</span></div></button>
+      </div>
     </section>
     <section class="birthday-banner" aria-labelledby="birthday-heading">
       <div class="birthday-art" aria-hidden="true"><span>🎁</span><i>✦</i><i>✧</i></div>
@@ -54,7 +63,7 @@
         <button class="world-card food-card" data-open="cafe" data-category="create"><div class="world-visual food-visual"><img src="./assets/cafe.webp" alt="" loading="lazy"></div><div class="world-copy"><div><h3>The Cozy Café</h3><p>Ramen, momos and chocolate. Obviously.</p></div><span class="arrow">↗</span></div></button>
         <button class="world-card quiz-card" data-open="quiz" data-category="play"><div class="world-visual quiz-visual"><span class="world-icon">🔮</span><span class="deco d1">✧</span><span class="deco d2">🌙</span><span class="deco d3">✦</span></div><div class="world-copy"><div><h3>Anime Personality</h3><p>Discover your magical alter ego.</p></div><span class="arrow">↗</span></div></button>
         <button class="world-card game-card" data-open="games" data-category="play"><div class="world-visual game-visual"><span class="world-icon">🎡</span><span class="deco d1">✦</span><span class="deco d2">🎀</span><span class="deco d3">♥</span></div><div class="world-copy"><div><h3>Joy Arcade</h3><p>Play fifteen tiny games and collect stars.</p></div><span class="arrow">↗</span></div></button>
-        <button class="world-card letter-card" data-open="letters" data-category="relax"><div class="world-visual letter-visual"><span class="world-icon">💌</span><span class="deco d1">♡</span><span class="deco d2">✧</span><span class="deco d3">❀</span></div><div class="world-copy"><div><h3>Little Letters</h3><p>Open one whenever you feel like it.</p></div><span class="arrow">↗</span></div></button>
+        <button class="world-card letter-card" data-open="letters" data-category="relax"><div class="world-visual letter-visual"><span class="world-icon">💌</span><span class="deco d1">♡</span><span class="deco d2">✧</span><span class="deco d3">❀</span></div><div class="world-copy"><div><h3>Little Letters</h3><p>Unseal a handwritten note from your mailbox.</p></div><span class="arrow">↗</span></div></button>
         <button class="world-card music-card" data-open="music" data-category="relax"><div class="world-visual music-visual"><span class="world-icon">🎧</span><span class="deco d1">♫</span><span class="deco d2">☾</span><span class="deco d3">♪</span></div><div class="world-copy"><div><h3>Melody Room</h3><p>For the Arijit-song kind of days.</p></div><span class="arrow">↗</span></div></button>
         <button class="world-card dream-card" data-open="galaxy" data-category="relax"><div class="world-visual dream-visual"><span class="world-icon">🌙</span><span class="deco d1">✧</span><span class="deco d2">✦</span><span class="deco d3">★</span></div><div class="world-copy"><div><h3>Wishing Galaxy</h3><p>Leave a wish with the stars.</p></div><span class="arrow">↗</span></div></button>
         <button class="world-card cinema-card" data-open="cinema" data-category="relax"><div class="world-visual cinema-visual"><span class="world-icon">🎞️</span><span class="deco d1">✿</span><span class="deco d2">☁</span><span class="deco d3">✧</span></div><div class="world-copy"><div><h3>Dream Cinema</h3><p>A little cinema, waiting for a special film.</p></div><span class="arrow">↗</span></div></button>
@@ -76,7 +85,7 @@
     <section class="daily-banner"><div class="daily-art" aria-hidden="true">🎁</div><div><span class="eyebrow">A TINY DAILY SURPRISE</span><h2>A little gift for today.</h2><p id="daily-caption">Bunny has wrapped something small and sweet.</p></div><button class="primary" data-open="daily" id="daily-button">Open today's gift ✦</button></section>
     <section class="secret-banner"><div class="envelope" aria-hidden="true">💌</div><div><span class="eyebrow">A LITTLE LIGHT IS ALWAYS ON</span><h2>For the quieter days.</h2><p>A small letter from the person who made this corner of the world for you.</p></div><button class="soft-button" data-open="secret">Read a little note <span>✦</span></button></section>
   </main>
-  <footer><span>✿ Little Universe</span><span>Made with flowers, stardust, a little thoughtfulness, and far too many carrots.</span><button id="reset-progress" class="text-button">Reset local progress</button></footer>
+  <footer><span>✿ Little Universe</span><span>Made with flowers, stardust, a little thoughtfulness, and far too many carrots.</span><span id="hug-total" class="hug-total">♡ 0 hugs sent</span></footer>
   <audio id="garden-audio" src="./assets/lantern-theme.mp3" loop preload="none"></audio>
   <dialog id="activity-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button id="close-dialog" class="close-button" aria-label="Close activity">×</button><div id="dialog-content"></div><div id="dialog-toast" role="status" aria-live="polite"></div></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>

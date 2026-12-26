@@ -17,3 +17,26 @@ test('birthday countdown uses calendar days and rolls over annually',()=>{
   assert.deepEqual(birthdayInfo(new Date(2026,11,27)),{days:61,isBirthday:false,year:2027});
 });
 test('lantern notes are supportive and offer optional contact',()=>{assert.equal(lanternNotes.length,7);assert.ok(lanternNotes.every(s=>s.length>30));});
+import {CAPSULE_UNLOCK,capsuleInfo,nextHug,STORAGE_KEY} from '../src/model.js';
+test('upgrading the existing storage schema retains hugs, stars and existing saved values',()=>{
+ const old={hugs:73,stars:19,bunnyName:'Old Bunny',theme:'night',bouquet:['🌷'],dailyGift:'2026-12-27'};
+ const upgraded=sanitizeState(old);
+ for(const key of Object.keys(old))assert.deepEqual(upgraded[key],old[key]);
+ assert.equal(STORAGE_KEY,'little-universe-v1');
+ assert.deepEqual(upgraded.gifts,initialState().gifts);
+ assert.equal(nextHug(73,80),81);
+ assert.equal(nextHug(80,73),81);
+});
+test('gift progress only accepts bounded values and favorites from opened letters',()=>{
+ const state=sanitizeState({gifts:{lanterns:6,openedLetters:[2,2,3,30,-1],favoriteLetters:[2,4],scrapbookPage:5,scrapbookNote:'x'.repeat(300),scrapbookSticker:'🐰',capsuleReveals:4}});
+ assert.deepEqual(state.gifts.openedLetters,[2,3]);assert.deepEqual(state.gifts.favoriteLetters,[2]);
+ assert.equal(state.gifts.scrapbookNote.length,240);
+ assert.equal(state.gifts.capsuleReveals,4);assert.equal(state.gifts.lanterns,6);
+ assert.equal(sanitizeState({gifts:{lanterns:200,capsuleReveals:-1}}).gifts.capsuleReveals,0);
+});
+test('birthday capsule opens precisely at midnight India time and stays available',()=>{
+ assert.equal(CAPSULE_UNLOCK,Date.parse('2027-02-25T18:30:00Z'));
+ assert.deepEqual(capsuleInfo(CAPSULE_UNLOCK-1000),{unlocked:false,days:0,hours:0,minutes:0,seconds:1});
+ assert.equal(capsuleInfo(CAPSULE_UNLOCK).unlocked,true);
+ assert.equal(capsuleInfo(CAPSULE_UNLOCK+86400000).unlocked,true);
+});
