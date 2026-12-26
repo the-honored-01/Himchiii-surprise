@@ -1,3 +1,21 @@
-# Himchiii-surprise
+# Himchiii-surprise — Himchi's Little Universe 🐰
 
-A little static universe of bunnies, flowers and cozy surprises.
+A mobile-friendly, original static storybook garden and mini-game collection. No account, backend, tracking or dependency installation is needed. Stars, the virtual bunny, bouquet and wishes persist in local storage (not private from others using the same browser). The site does not collect or send answers to any server.
+
+## Run
+```sh
+npm test
+npm run build
+python -m http.server 8000 --directory dist
+```
+
+Open http://localhost:8000. Node 20+ is required for building/testing. For full browser tests: install Python Playwright, then use `python -m playwright install chromium` and `python tests/browser_smoke.py`.
+
+## Publish
+Create a public GitHub repository and push the contents of this directory to its main branch. In Settings → Pages, select **GitHub Actions** as the Source. The workflow runs unit and browser tests on push/PR and publishes main only after they pass. It builds a separate `dist/` folder with relative links, so project-subpath hosting works.
+
+## Content
+Original AI-generated garden art and a silent animated garden film are bundled. Music links open Spotify search pages; no recordings are bundled. The mascot is fictional; the name is customizable. A gentle, indirect letter and rotating lantern notes are optional; no response is required. A February 26 birthday countdown switches to a celebratory room on the visitor’s local date. Static birthday content is not a private secret. The page requests that search engines not index it, but this does not restrict access to a public website or repository. No details about past relationships or real pet photos are published.
+
+## Future releases
+More quiz packs, illustrated worlds, outfits, and narrative chapters can be added independently of the static foundation.

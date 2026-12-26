@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+const html=await readFile('index.html','utf8');
+const app=await readFile('src/app.js','utf8');
+test('HTML has responsive viewport and language',()=>{assert.match(html,/lang="en"/);assert.match(html,/name="viewport"/);});
+test('all local HTML asset references exist',async()=>{const paths=[...html.matchAll(/(?:src|href)="\.\/([^"]+)"/g)].map(m=>m[1]);assert.ok(paths.length>=3);for(const path of paths)assert.ok((await stat(path)).size>0);});
+test('all activity buttons map to implemented activities',()=>{const activities=app.match(/const activities=\{([^}]+)\}/)[1].split(',');for(const m of html.matchAll(/data-open="([^"]+)"/g))assert.ok(activities.includes(m[1]),m[1]);for(const activity of activities)assert.match(app,new RegExp('function '+activity+'\\('));});
+test('video included and JS syntax valid',async()=>{assert.ok((await stat('assets/garden-film.mp4')).size>1024);execFileSync(process.execPath,['--check','src/app.js']);});
+test('no baked-in real relationship history or trackers',()=>{assert.doesNotMatch(html+app,/google-analytics|gtag\(|facebook\.com\/tr|ex-boyfriend/i);});
