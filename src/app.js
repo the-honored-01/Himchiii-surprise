@@ -1,4 +1,5 @@
-import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes } from './model.js';
+import { STORAGE_KEY, initialState, sanitizeState, moods, questions, quizResult, shuffle, letterCollection, birthdayInfo, lanternNotes, treasures, buyTreasure, ticWinner, moveTile, solvedPuzzle, makePuzzle } from './model.js';
+import {quizPacks,resultFor,extraLetters,smiles,snackRiddles,oddRounds,roomItems} from './content.js';
 
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -80,30 +81,31 @@ function garden(){
 }
 function cafe(){
   shell('🍜','The Cozy Café','Welcome to the bunny-run café! Choose your comfort order.');
+  const image=el('img','cafe-art');image.src='./assets/cafe.webp';image.alt='Original illustration of a bunny chef in a warm café';content.append(image);
   const menu=[['🍜','Midnight ramen','Warm, steamy ramen for a cozy evening.'],['🥟','Momo mountain','A plate full of delicious imaginary momos.'],['🍫','Emergency chocolate','A little box of your favorite kind of sweetness.']];
   const list=stack();const status=note('Bunny chef: “No bills here. Just good vibes.”');
   menu.forEach(([icon,title,msg])=>list.append(btn(icon+'  '+title,()=>{status.textContent=msg+' Bunny chef says: made especially for you!';confetti();},'choice')));
   actions(btn('Chef’s surprise ✦',()=>{status.textContent=menu[Math.floor(Math.random()*menu.length)][2]+' Plus a bonus chocolate!';},'soft-button'));
 }
-function quiz(){
+function quiz(pack=quizPacks[0]){
   let answers=[];
   function step(){
-    shell('🔮','Anime Personality','Four tiny questions. One magical alter ego.');
-    if(answers.length===questions.length){
-      const r=quizResult(answers);const result=el('div','result');result.append(el('span','icon',r.icon),el('h3','',r.title),el('p','',r.description));content.append(result);
+    shell(pack.icon,pack.title,pack.intro);
+    if(answers.length===pack.questions.length){
+      const r=resultFor(pack,answers);const result=el('div','result');result.append(el('span','icon',r.icon),el('h3','',r.title),el('p','',r.description));content.append(result);
       note('Just for fun. Every version of you is wonderful.');
-      reward(3,'Anime personality discovered!');confetti();
-      actions(btn('Play again',()=>{answers=[];step();},'soft-button'));return;
+      reward(3,'Personality discovered!');confetti();
+      actions(btn('Play again',()=>{answers=[];step();},'soft-button'),btn('More quizzes',quizzes,'soft-button'));return;
     }
-    const progress=el('div','progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(questions.length));progress.setAttribute('aria-valuenow',String(answers.length));const bar=el('span');bar.style.width=(answers.length/questions.length*100)+'%';progress.append(bar);
-    content.append(el('p','label-small','Question '+(answers.length+1)+' of '+questions.length),progress,el('h3','',questions[answers.length].q));
-    const list=stack();list.style.marginTop='14px';questions[answers.length].a.forEach((a,i)=>list.append(btn(a,()=>{answers.push(i);step();},'choice')));
+    const progress=el('div','progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(pack.questions.length));progress.setAttribute('aria-valuenow',String(answers.length));const bar=el('span');bar.style.width=(answers.length/pack.questions.length*100)+'%';progress.append(bar);
+    content.append(el('p','label-small','Question '+(answers.length+1)+' of '+pack.questions.length),progress,el('h3','',pack.questions[answers.length].q));
+    const list=stack();list.style.marginTop='14px';pack.questions[answers.length].a.forEach((a,i)=>list.append(btn(a,()=>{answers.push(i);step();},'choice')));
   }
   step();
 }
 function letters(){
   shell('💌','Little Letters','Choose an envelope that feels right for today.');
-  const list=stack();letterCollection.forEach(([title,body])=>list.append(btn('✉  '+title,()=>{shell('💌',title);content.append(el('div','letter-body',body));actions(btn('Back to letters',letters,'soft-button'));},'choice')));
+  const list=stack();[...letterCollection,...extraLetters].forEach(([title,body])=>list.append(btn('✉  '+title,()=>{shell('💌',title);content.append(el('div','letter-body',body));actions(btn('Back to letters',letters,'soft-button'));},'choice')));
 }
 function secret(){
   shell('🏮','A little light for you','An open door, whenever you happen to need it.');
@@ -156,8 +158,14 @@ function cinema(){
   actions(btn('Play the garden film ▷',()=>{v.play().catch(()=>notify('Use the video controls to play.'));},'soft-button'));
 }
 function games(){
-  shell('🎡','Joy Arcade','Three little games, plenty of joy. Collect stars as you play.');
-  const list=stack();list.append(btn('🧠  Memory match',memory,'choice'),btn('💗  Catch the hearts',hearts,'choice'),btn('🫧  Pop the bad vibes',bubbles,'choice'));
+  shell('🎡','Joy Arcade','Fifteen little games, plenty of joy. Collect stars as you play.');
+  const list=stack();for(const [label,game] of [
+   ['🧠  Memory match',memory],['💗  Catch the hearts',hearts],['🫧  Pop the bad vibes',bubbles],
+   ['🐰  Find the bunny',hunt],['🌷  Odd one out',odd],['🥟  Snack riddles',riddles],
+   ['✨  Repeat the pattern',pattern],['✊  Bunny rock-paper-scissors',rps],['🌸  Flower sorting',flowerSort],
+   ['🍜  Take a café order',orderGame],['🎡  Wheel of smiles',wheel],['⭐  Star trail',starTrail],
+   ['🪲  Catch a firefly',firefly],['🐇  Bunny tic-tac-toe',tictactoe],['🧩  Sliding garden puzzle',slidePuzzle]
+  ])list.append(btn(label,game,'choice'));
 }
 function memory(){
   shell('🧠','Memory Match','Find all six matching pairs of tiny treasures.');
@@ -193,7 +201,141 @@ function bubbles(){
   for(const label of labels){const b=btn('✧',()=>{b.textContent='♡';b.classList.add('popped');b.disabled=true;popped++;status.textContent=popped+' of 12 bubbles popped';if(popped===12){reward(4,'All bad vibes popped!');status.textContent='A little more room for good vibes. Well done!';confetti();}},'');b.setAttribute('aria-label','Pop '+label);grid.append(b);}
   actions(btn('Play again',bubbles,'soft-button'),btn('Back to arcade',games,'soft-button'));
 }
-const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday};
+function quizzes(){
+ shell('📖','Quiz Library','Fifteen little personality adventures, just for fun.');
+ const list=el('div','quiz-library');content.append(list);
+ for(const pack of quizPacks)list.append(btn(pack.icon+' '+pack.title,()=>quiz(pack),'choice'));
+}
+function jar(){
+ shell('🫙','The Happiness Jar','Forty tiny reminders for when you need a little sunshine.');
+ let index=Math.floor(Math.random()*smiles.length);
+ const card=el('div','smile-card',smiles[index]);card.setAttribute('role','status');content.append(card);
+ actions(btn('Pick another little smile ✨',()=>{index=(index+1+Math.floor(Math.random()*(smiles.length-1)))%smiles.length;card.textContent=smiles[index];},'primary'));
+}
+function room(){
+ shell('🛋️','Dream Room','Choose the colors and little treasures that make your hideout feel like home.');
+ const scene=el('div','room-scene');scene.setAttribute('aria-label','Your decorated digital room');
+ scene.append(el('span','room-window','☀️'),el('div','room-bed'));
+ const plush=el('span','room-plush');const decor=el('span','room-decor');scene.append(plush,decor);content.append(scene);
+ function draw(){scene.className='room-scene '+state.room.wall;plush.textContent=state.room.plush;decor.textContent=state.room.decor;}
+ function choose(key,items,title){content.append(el('p','label-small',title));const grid=el('div','room-control');for(const [value,label] of items){const b=btn(label,()=>{state.room[key]=value;save();draw();for(const child of grid.children){child.classList.toggle('active',child===b);child.setAttribute('aria-pressed',String(child===b));}},state.room[key]===value?'active':'');b.setAttribute('aria-pressed',String(state.room[key]===value));grid.append(b);}content.append(grid);}
+ draw();choose('wall',roomItems.walls,'Wall color');choose('plush',roomItems.plush,'Favorite plushie');choose('decor',roomItems.decor,'Little decoration');
+ actions(btn('Admire my cozy room ♡',()=>{notify('Your room has been saved on this device.');confetti();}));
+}
+function express(){
+ shell('🚂','The Dream Express','Take a tiny imaginary journey. Choose your next station.');
+ const scene=el('div','express-scene');const sky=el('span','sky');const stars=el('span','starscape','✧　✦');scene.append(sky,stars,el('span','train','🚂'));content.append(scene);
+ const desc=note('');const stations=[['Blossom Valley','meadow','🌸　☀️','The train drifts past cherry blossoms, flower fields and bright little cottages.'],['Cloud Café','','☁️　🌤️','A tiny café floats above the clouds. The menu is mostly imaginary ramen and momos.'],['Moonlight Galaxy','moonlit','🌙　✧','The night train carries quiet dreams through a sky of stars.']];
+ function visit(i){const station=stations[i];scene.className='express-scene '+station[1];sky.textContent=station[2];desc.textContent=station[3];}
+ visit(0);const list=stack();stations.forEach((station,i)=>list.append(btn('Next stop: '+station[0],()=>visit(i),'choice')));
+}
+function chocolate(){
+ shell('🍫','Chocolate Workshop','Fill a six-piece box of imaginary handmade chocolates.');
+ const chocolates=[['🍫','Milk chocolate'],['🍓','Strawberry'],['🍮','Caramel'],['🥜','Nutty chocolate'],['🍪','Cookie crumble'],['🤍','White chocolate']];
+ let selected=[];const box=el('div','chocolate-box');content.append(box);const status=note('Pick a flavor to fill each little slot.');
+ function draw(){box.replaceChildren();for(let i=0;i<6;i++)box.append(el('span','',selected[i]||'♡'));}draw();
+ const grid=el('div','emoji-picker');chocolates.forEach(([icon,label])=>{const b=btn(icon,()=>{if(selected.length===6){status.textContent='Your box is full. Undo a piece to try another flavor.';return;}selected.push(icon);draw();status.textContent=label+' added!';},'');b.setAttribute('aria-label','Add '+label);grid.append(b);});content.append(grid);
+ actions(btn('Wrap my chocolate box 🎀',()=>{if(selected.length!==6){status.textContent='Fill all six little slots first!';return;}status.textContent='One extra-sweet, beautifully wrapped chocolate box!';confetti();}),btn('Undo',()=>{selected.pop();draw();status.textContent='Pick another flavor.';},'soft-button'));
+}
+function court(){
+ shell('⚖️','The Bunny Court','Judge Bunny has reviewed the evidence.');
+ const verdicts=[['I plead snack enthusiast','Guilty of excellent snack taste! Sentence: an imaginary plate of momos.'],['The bunny did it','Objection! The court has a conflict of interest. Case dismissed.'],['I demand chocolate','Motion granted. The court recognizes chocolate emergencies.']];
+ note('Case 01: the disappearance of the last chocolate. Our tiny detective has exactly zero reliable witnesses.');
+ const list=stack();const verdict=note('How does Himchi plead?');verdicts.forEach(([label,msg])=>list.append(btn(label,()=>{verdict.textContent=msg;confetti();},'choice')));
+}
+function treasure(){
+ shell('🎁','Treasure Chest','Trade your virtual stars for adorable collectibles. No real money, no chance purchases.');
+ const balance=note('');const grid=el('div','treasure-grid');content.append(grid);
+ function draw(){balance.textContent='✦ '+state.stars+' stars · '+state.collectibles.length+'/'+treasures.length+' treasures';grid.replaceChildren();
+ for(const item of treasures){const owned=state.collectibles.includes(item.id);const b=btn('',()=>{const purchased=buyTreasure(state,item.id);if(!purchased){notify('Collect a few more stars in the arcade.');return;}state=purchased;save();draw();notify(item.title+' joined your collection!');confetti();},owned?'owned':'');b.append(el('span','',item.icon),el('span','',item.title),el('span','',owned?'Collected':'✦ '+item.price));b.disabled=owned||state.stars<item.price;b.setAttribute('aria-label',owned?item.title+' collected':'Collect '+item.title+' for '+item.price+' stars');grid.append(b);}}draw();
+ actions(btn('Earn stars in the arcade',games,'soft-button'));
+}
+function journal(){
+ shell('📔','Thoughts & Little Wins','Write something just for yourself. Entries are stored in this browser, not sent to the creator. A shared device is not private.');
+ const label=el('label','label-small','A little thought');label.htmlFor='journal-input';const field=el('textarea','field');field.id='journal-input';field.rows=4;field.maxLength=400;field.placeholder='Something nice, a little thought, or anything at all…';content.append(label,field);
+ const history=el('div','journal-history');
+ actions(btn('Keep this little note ♡',()=>{if(!field.value.trim()){notify('Write a little note first.');return;}state.journal.push({date:new Date().toISOString().slice(0,10),text:field.value.trim().slice(0,400)});state.journal=state.journal.slice(-30);save();field.value='';render();notify('Saved on this device.');}));
+ content.append(history);function render(){history.replaceChildren();for(const entry of [...state.journal].reverse()){const div=el('div','journal-note');div.append(el('small','',entry.date),el('span','',entry.text));history.append(div);}}render();
+ actions(btn('Clear notebook',()=>{if(confirm('Delete all notes stored in this browser?')){state.journal=[];save();render();notify('Notebook cleared.');}},'soft-button'));
+}
+function gameEnd(title,points,again){
+ note(title);if(points>0){reward(points,title);confetti();}
+ actions(btn('Play again',again,'soft-button'),btn('Back to arcade',games,'soft-button'));
+}
+function hunt(){
+ shell('🐰','Find the Bunny','A tiny bunny is hiding in one of the nine flower pots. Keep looking until you find it!');
+ let found=0;const status=note('Find 5 bunnies.');const grid=el('div','mini-grid');content.append(grid);
+ function round(){grid.replaceChildren();const hidden=Math.floor(Math.random()*9);for(let i=0;i<9;i++){const b=btn('🌷',()=>{if(i!==hidden){b.textContent='🥕';b.disabled=true;status.textContent='A carrot! Keep searching.';return;}b.textContent='🐰';found++;for(const child of grid.children)child.disabled=true;status.textContent='Bunny found: '+found+'/5';if(found===5){gameEnd('Five bunnies rescued!',5,hunt);}else{const next=btn('Next hiding place',()=>{next.remove();round();});content.append(next);}},'');b.setAttribute('aria-label','Search flower pot '+(i+1));grid.append(b);}}round();
+ actions(btn('Back to arcade',games,'soft-button'));
+}
+function odd(){
+ shell('🌷','Odd One Out','Spot the different little treasure in each group.');
+ let index=0,correct=0;const progress=note('');const grid=el('div','mini-grid');content.append(grid);
+ function round(){if(index===oddRounds.length){grid.replaceChildren();gameEnd('You spotted '+correct+' out of '+oddRounds.length+'!',Math.max(1,correct),odd);return;}
+ const item=oddRounds[index];progress.textContent='Round '+(index+1)+' of '+oddRounds.length;grid.replaceChildren();item.items.forEach((icon,i)=>{const b=btn(icon,()=>{if(i===item.odd)correct++;index++;round();},'');b.setAttribute('aria-label','Choose '+icon+' position '+(i+1));grid.append(b);});}round();actions(btn('Back to arcade',games,'soft-button'));
+}
+function riddles(){
+ shell('🥟','Snack Riddles','Bunny chef has five little questions for you.');
+ let index=0,correct=0;const question=el('h3');const list=stack();content.insertBefore(question,list);const feedback=note('');
+ function round(){list.replaceChildren();if(index===snackRiddles.length){question.textContent='Snack detective report';feedback.textContent=correct+' correct!';gameEnd('Snack detective complete!',Math.max(1,correct),riddles);return;}const item=snackRiddles[index];question.textContent=item.q;feedback.textContent='Question '+(index+1)+' of '+snackRiddles.length;item.a.forEach((answer,i)=>list.append(btn(answer,()=>{if(i===item.correct)correct++;feedback.textContent=i===item.correct?'Correct!':'The answer was '+item.a[item.correct]+'.';for(const b of list.children)b.disabled=true;list.append(btn('Next riddle',()=>{index++;round();},'soft-button'));},'choice')));}round();actions(btn('Back to arcade',games,'soft-button'));
+}
+function pattern(){
+ shell('✨','Repeat the Pattern','Memorize a short sequence, then tap the treasures in the same order.');
+ const icons=['🌷','🐰','🌙','🍫'];let level=0,sequence=[],answers=[];
+ const display=el('div','sequence');const status=note('');const grid=el('div','emoji-picker');content.append(display,grid);
+ function start(){sequence=Array.from({length:level+3},()=>icons[Math.floor(Math.random()*icons.length)]);answers=[];display.textContent=sequence.join(' ');status.textContent='Level '+(level+1)+'/3. Memorize the sequence.';grid.replaceChildren();grid.append(btn('I’m ready',()=>{display.textContent='？ '.repeat(sequence.length);grid.replaceChildren();for(const icon of icons){const b=btn(icon,()=>{answers.push(icon);display.textContent=answers.join(' ')+' ？'.repeat(sequence.length-answers.length);if(icon!==sequence[answers.length-1]){status.textContent='Not quite. Try the same level again!';grid.replaceChildren(btn('Try again',start,'soft-button'));return;}if(answers.length===sequence.length){level++;grid.replaceChildren();if(level===3){gameEnd('Pattern master!',6,pattern);}else{status.textContent='Wonderful!';grid.append(btn('Next level',start,'soft-button'));}}},'');b.setAttribute('aria-label','Choose '+icon);grid.append(b);}},'primary'));}start();
+ actions(btn('Back to arcade',games,'soft-button'));
+}
+function rps(){
+ shell('✊','Bunny Rock-Paper-Scissors','Five friendly rounds against the bunny. No stakes!');
+ const options=['✊','✋','✌️'];const labels=['Rock','Paper','Scissors'];let round=0,wins=0;const status=note('Choose rock, paper or scissors.');const grid=el('div','emoji-picker');content.append(grid);
+ options.forEach((icon,i)=>{const b=btn(icon,()=>{const theirs=Math.floor(Math.random()*3);round++;const win=(i-theirs+3)%3===1;if(win)wins++;status.textContent='Round '+round+'/5: bunny chose '+labels[theirs]+'. '+(i===theirs?'Draw!':win?'You won!':'Bunny won!');if(round===5){for(const x of grid.children)x.disabled=true;gameEnd('Five rounds complete: '+wins+' wins!',Math.max(1,wins),rps);}},'');b.setAttribute('aria-label',labels[i]);grid.append(b);});actions(btn('Back to arcade',games,'soft-button'));
+}
+function flowerSort(){
+ shell('🌸','Flower Sorting','The bunny’s garden needs help finding certain flowers.');
+ const options=['🌷','🌹','🌻','🌼','🪻','🪷'];let round=0,correct=0;
+ const status=note('');const grid=el('div','mini-grid');content.append(grid);
+ function next(){if(round===6){grid.replaceChildren();gameEnd('Garden sorted: '+correct+'/6!',Math.max(1,correct),flowerSort);return;}const target=options[round];status.textContent='Find this flower: '+target+' ('+(round+1)+'/6)';grid.replaceChildren();shuffle(options).forEach(icon=>{const b=btn(icon,()=>{if(icon===target)correct++;round++;next();},'');b.setAttribute('aria-label','Select '+icon);grid.append(b);});}next();actions(btn('Back to arcade',games,'soft-button'));
+}
+function orderGame(){
+ shell('🍜','Take a Café Order','Serve the exact order for each little bunny customer.');
+ const menu=['🍜','🥟','🍫','🍓'];let round=0,correct=0,order=[],selected=[];
+ const orderText=note('');const tray=el('div','sequence');const options=el('div','emoji-picker');content.append(tray,options);
+ function start(){if(round===4){options.replaceChildren();gameEnd('Café shift finished: '+correct+'/4 orders!',Math.max(1,correct),orderGame);return;}order=Array.from({length:3},()=>menu[Math.floor(Math.random()*menu.length)]);selected=[];orderText.textContent='Order '+(round+1)+'/4: '+order.join(' ');tray.textContent='Your tray: empty';options.replaceChildren();menu.forEach(icon=>{const b=btn(icon,()=>{if(selected.length<3)selected.push(icon);tray.textContent=selected.join(' ');},'');b.setAttribute('aria-label','Add '+icon+' to tray');options.append(b);});}
+ start();actions(btn('Serve order',()=>{if(round>=4)return;if(selected.length!==3){notify('Add three items first.');return;}if(selected.join('')===order.join('')){correct++;notify('Perfect order!');}else notify('Bunny giggles. Try the next order!');round++;start();}),btn('Clear tray',()=>{selected=[];tray.textContent='Your tray: empty';},'soft-button'),btn('Back to arcade',games,'soft-button'));
+}
+function wheel(){
+ shell('🎡','Wheel of Smiles','No entry fee. Spin for an imaginary gift and a little smile.');
+ const gifts=['A giant virtual hug 🫂','A bouquet of tulips 💐','A mysterious chocolate box 🍫','A bunny cuddle 🐰','A little star wish 🌟','A cozy blanket 🧸'];
+ const wheelEl=el('div','wheel-display');wheelEl.append(el('span','','♡'));content.append(wheelEl);const status=note('Every spin is a little surprise.');let turns=0;
+ const spin=btn('Spin the wheel',()=>{spin.disabled=true;turns+=3;wheelEl.style.transform='rotate('+(turns*360+Math.floor(Math.random()*360))+'deg)';status.textContent='A tiny surprise is on its way…';const timer=setTimeout(()=>{status.textContent=gifts[Math.floor(Math.random()*gifts.length)];spin.disabled=false;confetti();},1050);cleanups.push(()=>clearTimeout(timer));});
+ actions(spin,btn('Back to arcade',games,'soft-button'));
+}
+function starTrail(){
+ shell('⭐','Star Trail','Follow the numbered stars in order from 1 to 9.');
+ let next=1;const status=note('Find star 1.');const grid=el('div','mini-grid');content.append(grid);shuffle([1,2,3,4,5,6,7,8,9]).forEach(n=>{const b=btn('✦ '+n,()=>{if(n!==next){status.textContent='Find star '+next+' first.';return;}b.disabled=true;b.classList.add('right');next++;if(next===10){status.textContent='The constellation is complete!';gameEnd('You traced a whole constellation!',5,starTrail);}else status.textContent='Find star '+next+'.';},'');b.setAttribute('aria-label','Star '+n);grid.append(b);});
+ actions(btn('Back to arcade',games,'soft-button'));
+}
+function firefly(){
+ shell('🪲','Catch a Firefly','Wait for a glowing firefly to appear, then gently catch it. No need to rush.');
+ let count=0,waiting=false;const status=note('Click ready when you are ready.');const arena=el('div','firefly-box');content.append(arena);
+ const ready=btn('Ready',()=>{if(waiting)return;waiting=true;ready.disabled=true;status.textContent='Watch the night sky…';const timer=setTimeout(()=>{const b=btn('✦',()=>{count++;b.remove();waiting=false;status.textContent='Fireflies caught: '+count+'/5';if(count===5)gameEnd('Five little fireflies!',5,firefly);else ready.disabled=false;},'');b.setAttribute('aria-label','Catch firefly');arena.append(b);},500+Math.random()*1200);cleanups.push(()=>clearTimeout(timer));});
+ actions(ready,btn('Back to arcade',games,'soft-button'));
+}
+function tictactoe(){
+ shell('🐇','Bunny Tic-Tac-Toe','You are the bunny. The garden is the flower. Get three in a row!');
+ let board=Array(9).fill(''),result=null;const status=note('Your turn.');const grid=el('div','mini-grid');content.append(grid);
+ function draw(){grid.replaceChildren();board.forEach((v,i)=>{const b=btn(v||'·',()=>{if(board[i]||result)return;board[i]='🐰';result=ticWinner(board);if(!result){const empty=board.map((_,i)=>i).filter(i=>!board[i]);board[empty[Math.floor(Math.random()*empty.length)]]='🌷';result=ticWinner(board);}draw();if(result){status.textContent=result==='🐰'?'The bunny wins!':result==='draw'?'A friendly draw!':'The flowers win this round!';gameEnd('A lovely little game!',result==='🐰'?4:2,tictactoe);}},'');b.disabled=Boolean(v)||Boolean(result);b.setAttribute('aria-label','Tile '+(i+1)+': '+(v||'empty'));grid.append(b);});}draw();actions(btn('Back to arcade',games,'soft-button'));
+}
+function slidePuzzle(){
+ shell('🧩','Sliding Garden Puzzle','Slide neighboring tiles into the empty space. Arrange the numbers from 1 to 8, with the blank last.');
+ let board=makePuzzle(),moves=0,done=false;const status=note('Moves: 0');const grid=el('div','mini-grid');content.append(grid);
+ // Use a fresh render so each tile’s label always reflects its current position.
+ function render(){grid.replaceChildren();board.forEach((v,i)=>{const b=btn(v?'🌷 '+v:'',()=>{if(done)return;const next=moveTile(board,i);if(!next){notify('Choose a tile next to the empty space.');return;}board=next;moves++;status.textContent='Moves: '+moves;done=solvedPuzzle(board);render();if(done)gameEnd('Garden puzzle solved in '+moves+' moves!',6,slidePuzzle);},v?'':'blank');b.disabled=!v||done;b.setAttribute('aria-label',v?'Slide tile '+v:'Empty space');grid.append(b);});}render();
+ actions(btn('New puzzle',slidePuzzle,'soft-button'),btn('Back to arcade',games,'soft-button'));
+}
+
+const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal};
 updateUI();
 updateBirthday();
 setInterval(updateBirthday,60000);

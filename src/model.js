@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'little-universe-v1';
-export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[]});
+export const initialState = () => ({stars:0, hugs:0, bunnyName:'Bunny', pets:0, feeds:0, theme:'day', outfit:'🎀', bouquet:[], wishes:[], collectibles:[], room:{wall:'rose',plush:'🐰',decor:'💐'}, journal:[]});
 export const moods = {
   happy:'Look at you, bringing sunshine into the room! Save a little moment of today for yourself. ☀️',
   sad:'You do not have to pretend to be okay. A tiny soft moment is enough for now. Here is a big virtual hug. 🫂',
@@ -32,6 +32,13 @@ export function sanitizeState(value) {
   if(['🎀','👑','🌸','🎩'].includes(value.outfit))base.outfit=value.outfit;
   if(Array.isArray(value.bouquet))base.bouquet=value.bouquet.filter(f=>['🌷','🌹','🌻','🌼','🪻','🪷'].includes(f)).slice(0,12);
   if(Array.isArray(value.wishes))base.wishes=value.wishes.filter(w=>typeof w==='string').map(w=>w.slice(0,240)).slice(-20);
+  if(Array.isArray(value.collectibles))base.collectibles=[...new Set(value.collectibles.filter(id=>treasures.some(t=>t.id===id)))];
+  if(value.room&&typeof value.room==='object'){
+    if(['rose','lilac','sage','peach'].includes(value.room.wall))base.room.wall=value.room.wall;
+    if(['🐰','🧸','🐱','🦊'].includes(value.room.plush))base.room.plush=value.room.plush;
+    if(['💐','🎧','🍫','🌙'].includes(value.room.decor))base.room.decor=value.room.decor;
+  }
+  if(Array.isArray(value.journal))base.journal=value.journal.filter(v=>v&&typeof v.text==='string'&&typeof v.date==='string').slice(-30).map(v=>({text:v.text.slice(0,400),date:v.date.slice(0,30)}));
   return base;
 }
 export function shuffle(array,random=Math.random) {
@@ -66,3 +73,40 @@ export const lanternNotes=[
   'If today is an ordinary day, let it be ordinary. You are worth caring about on the uneventful days, too.',
   'Whatever else happens, I hope you give yourself a little kindness. You deserve that without having to do anything special.'
 ];
+
+export const treasures=[
+ {id:'plush',icon:'🧸',title:'Pocket Teddy',price:3},
+ {id:'crown',icon:'👑',title:'Bunny Crown',price:5},
+ {id:'flower',icon:'🌷',title:'Forever Tulip',price:3},
+ {id:'cake',icon:'🎂',title:'Tiny Cake',price:4},
+ {id:'momo',icon:'🥟',title:'Golden Momo',price:5},
+ {id:'ramen',icon:'🍜',title:'Magic Ramen',price:5},
+ {id:'heart',icon:'💝',title:'Heart Envelope',price:4},
+ {id:'moon',icon:'🌙',title:'Pocket Moon',price:6},
+ {id:'star',icon:'🌟',title:'Star Lantern',price:5},
+ {id:'chocolate',icon:'🍫',title:'Chocolate Castle',price:4},
+ {id:'train',icon:'🚂',title:'Dream Express Ticket',price:6},
+ {id:'butterfly',icon:'🦋',title:'Dream Butterfly',price:3}
+];
+export function buyTreasure(s,id){
+ const item=treasures.find(t=>t.id===id);
+ if(!item||s.collectibles.includes(id)||s.stars<item.price)return null;
+ return {...s,stars:s.stars-item.price,collectibles:[...s.collectibles,id]};
+}
+export function ticWinner(board){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ for(const [a,b,c] of lines)if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];
+ return board.every(Boolean)?'draw':null;
+}
+export function moveTile(board,index){
+ const blank=board.indexOf(0);
+ if(index<0||index>=9||blank<0||Math.abs(Math.floor(index/3)-Math.floor(blank/3))+Math.abs(index%3-blank%3)!==1)return null;
+ const next=[...board];[next[index],next[blank]]=[next[blank],next[index]];return next;
+}
+export function solvedPuzzle(board){return board.length===9&&board.every((v,i)=>v===(i+1)%9);}
+export function makePuzzle(random=Math.random){
+ let board=[1,2,3,4,5,6,7,8,0];let previous=-1;
+ for(let i=0;i<12;i++){const blank=board.indexOf(0),moves=board.map((_,idx)=>idx).filter(idx=>idx!==previous&&moveTile(board,idx));const next=moves[Math.floor(random()*moves.length)];board=moveTile(board,next);previous=blank;}
+ if(solvedPuzzle(board))board=moveTile(board,7);
+ return board;
+}
