@@ -9,14 +9,15 @@ try { state=sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catc
 const dialog=$('#activity-dialog'), content=$('#dialog-content'), toast=$('#toast');
 let cleanups=[], toastTimer, activeActivity, previousFocus;
 function updateUI(){
-  $('#star-count').textContent=state.stars;
-  $('#hug-total').textContent='♡ '+state.hugs+' hugs received';
-  $('#lantern-progress').textContent=state.gifts.lanterns===6?'Revisit your lights →':state.gifts.lanterns?state.gifts.lanterns+' / 6 lights lit →':'Start the journey →';
-  $('#letter-progress').textContent=state.gifts.openedLetters.length?'♡ '+state.gifts.openedLetters.length+' / 30 opened →':'Choose an envelope →';
-  $('#capsule-progress').textContent=capsuleInfo().unlocked?'Unwrap your gift →':'See the countdown →';
+  const setText=(selector,value)=>{const node=$(selector);if(node)node.textContent=value;};
+  setText('#star-count',state.stars);
+  setText('#hug-total','♡ '+state.hugs+' hugs received');
+  setText('#lantern-progress',state.gifts.lanterns===6?'Revisit your lights →':state.gifts.lanterns?state.gifts.lanterns+' / 6 lights lit →':'Start the journey →');
+  setText('#letter-progress',state.gifts.openedLetters.length?'♡ '+state.gifts.openedLetters.length+' / 30 opened →':'Choose an envelope →');
+  setText('#capsule-progress',capsuleInfo().unlocked?'Unwrap your gift →':'See the countdown →');
   document.body.classList.toggle('night',state.theme==='night');
-  $('#theme').textContent=state.theme==='night'?'☀':'☾';
-  $('#theme').setAttribute('aria-label',state.theme==='night'?'Switch to day mode':'Switch to night mode');
+  setText('#theme',state.theme==='night'?'☀':'☾');
+  $('#theme')?.setAttribute('aria-label',state.theme==='night'?'Switch to day mode':'Switch to night mode');
   if($('#daily-caption')){$('#daily-caption').textContent=state.dailyGift===localDateKey()?'Your tiny gift has been opened. Come back another day for a new one.':'Bunny has wrapped something small and sweet.';$('#daily-button').textContent=state.dailyGift===localDateKey()?'See today’s note ♡':'Open today’s gift ✦';}
 }
 function storedHugs(){try{return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))).hugs;}catch{return 0;}}
@@ -45,16 +46,6 @@ function openActivity(id){
   if(!dialog.open){previousFocus=document.activeElement;dialog.showModal();}
   activeActivity=id;activities[id]();$('#close-dialog').focus();
 }
-$('#close-dialog').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{clearActivity();content.innerHTML='';activeActivity=null;$('#dialog-toast').classList.remove('show');previousFocus?.focus({preventScroll:true});});
-dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openActivity(b.dataset.open)));
-$('#theme').addEventListener('click',()=>{state.theme=state.theme==='day'?'night':'day';save();});
-$$('[data-mood]').forEach(b=>b.addEventListener('click',()=>{
-  $$('[data-mood]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false');});b.classList.add('active');b.setAttribute('aria-pressed','true');
-  const msg=$('#mood-message');msg.hidden=false;msg.textContent=moods[b.dataset.mood];
-  if(b.dataset.mood==='happy')confetti();
-}));
 function hug(){
   state.hugs=Math.max(state.hugs,storedHugs());save();
   shell('🫂','Hug delivery service','One free virtual hug, whenever you need it. No reason required.');
@@ -356,13 +347,9 @@ function slidePuzzle(){
 }
 
 
-const gardenAudio=$('#garden-audio');gardenAudio.volume=.35;
-function audioUI(){const control=$('#music-toggle');control.textContent=gardenAudio.paused?'♫':'Ⅱ';control.setAttribute('aria-label',gardenAudio.paused?'Play original garden music':'Pause original garden music');control.setAttribute('aria-pressed',String(!gardenAudio.paused));}
-async function toggleMusic(){if(gardenAudio.paused){try{await gardenAudio.play();notify('Original garden music is playing.');}catch{notify('Could not play the garden theme. Try the music button again.');}}else{gardenAudio.pause();notify('Garden music paused.');}audioUI();}
-$('#music-toggle').addEventListener('click',toggleMusic);gardenAudio.addEventListener('play',audioUI);gardenAudio.addEventListener('pause',audioUI);
-audioUI();
-for(const filter of $$('[data-filter]'))filter.addEventListener('click',()=>{for(const b of $$('[data-filter]')){b.classList.toggle('active',b===filter);b.setAttribute('aria-pressed',String(b===filter));}for(const card of $$('.world-card'))card.hidden=filter.dataset.filter!=='all'&&card.dataset.category!==filter.dataset.filter;});
-$('#surprise-world').addEventListener('click',()=>{const visible=$$('.world-card').filter(c=>!c.hidden);if(visible.length)openActivity(visible[Math.floor(Math.random()*visible.length)].dataset.open);});
+const gardenAudio=$('#garden-audio');if(gardenAudio)gardenAudio.volume=.35;
+function audioUI(){const control=$('#music-toggle');if(!control||!gardenAudio)return;control.textContent=gardenAudio.paused?'♫':'Ⅱ';control.setAttribute('aria-label',gardenAudio.paused?'Play original garden music':'Pause original garden music');control.setAttribute('aria-pressed',String(!gardenAudio.paused));}
+async function toggleMusic(){if(!gardenAudio)return;if(gardenAudio.paused){try{await gardenAudio.play();notify('Original garden music is playing.');}catch{notify('Could not play the garden theme. Try the music button again.');}}else{gardenAudio.pause();notify('Garden music paused.');}audioUI();}
 function welcome(){
  let chapter=0;
  const scenes=[
@@ -384,6 +371,20 @@ function daily(){
  const gift=btn('Unwrap my gift 🎀',()=>{const claimed=claimDailyGift(state);if(!claimed){status.textContent='Already collected today.';return;}state=claimed;save();gift.disabled=true;gift.textContent='Gift opened ♡';status.textContent='Three little stars are now part of your universe.';notify('✦ +3 stars · A gift for today!');confetti();});actions(gift);
 }
 const activities={hug,bunny,garden,cafe,quiz,letters,secret,music,galaxy,cinema,games,birthday,quizzes,jar,room,express,chocolate,court,treasure,journal,welcome,daily,lantern,scrapbook,capsule};
+$('#close-dialog')?.addEventListener('click',()=>dialog.close());
+dialog?.addEventListener('close',()=>{clearActivity();content.innerHTML='';activeActivity=null;$('#dialog-toast').classList.remove('show');previousFocus?.focus({preventScroll:true});});
+dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openActivity(b.dataset.open)));
+$('#theme')?.addEventListener('click',()=>{state.theme=state.theme==='day'?'night':'day';save();});
+$$('[data-mood]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-mood]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false');});b.classList.add('active');b.setAttribute('aria-pressed','true');
+  const msg=$('#mood-message');msg.hidden=false;msg.textContent=moods[b.dataset.mood];
+  if(b.dataset.mood==='happy')confetti();
+}));
+$('#music-toggle')?.addEventListener('click',toggleMusic);gardenAudio?.addEventListener('play',audioUI);gardenAudio?.addEventListener('pause',audioUI);
+audioUI();
+for(const filter of $$('[data-filter]'))filter.addEventListener('click',()=>{for(const b of $$('[data-filter]')){b.classList.toggle('active',b===filter);b.setAttribute('aria-pressed',String(b===filter));}for(const card of $$('.world-card'))card.hidden=filter.dataset.filter!=='all'&&card.dataset.category!==filter.dataset.filter;});
+$('#surprise-world')?.addEventListener('click',()=>{const visible=$$('.world-card').filter(c=>!c.hidden);if(visible.length)openActivity(visible[Math.floor(Math.random()*visible.length)].dataset.open);});
 updateUI();
 updateBirthday();
 setInterval(()=>{updateBirthday();updateUI();},60000);
