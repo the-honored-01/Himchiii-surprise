@@ -9,12 +9,31 @@
   <title>Himchi's Little Universe 🐰</title>
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/moonflower.js"></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to adventures</a>
-  <header class="topbar">
+  <section id="moonflower" class="moonflower" aria-labelledby="moon-title">
+    <header class="moon-top"><a class="moon-wordmark" href="#moonflower"><span>✧</span> Moonflower <small>for Himchi</small></a><div class="moon-top-actions"><button id="moon-music" class="moon-top-button" aria-label="Toggle garden soundtrack" aria-pressed="false">♫ Sound off</button><a href="#universe" class="moon-top-button">Explore all gifts ↓</a></div></header>
+    <div class="moon-ambient" aria-hidden="true"><div class="moon-disc"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="moon-layout">
+      <div class="moon-stage" data-renderer="fallback" data-water="0" data-bloomed="false" data-kept="false" data-color="peach" aria-label="Interactive flower garden">
+        <div class="moon-canvas"></div>
+        <div class="moon-fallback" aria-hidden="true"><div class="fallback-island"><div class="fallback-dirt"></div><div class="fallback-seed"></div><div class="fallback-stem"><i></i><i></i><div class="fallback-flower"><span></span><span></span><span></span><span></span><span></span><span></span><b></b></div></div><div class="fallback-bunny"><i></i><i></i><b>•&nbsp; •</b></div><div class="fallback-drop">·<br>·<br>·</div></div></div>
+        <div class="moon-visual-caption"><span>✧</span> A tiny garden under the stars</div>
+      </div>
+      <div class="moon-copy"><span class="moon-kicker">A little gift for Himchi</span><h2 id="moon-title" tabindex="-1">A flower, just for you.</h2><p id="moon-description">Bunny found a tiny seed beneath the moon. Give it a little water and see what happens.</p>
+        <article class="moon-letter" hidden><p>Some days are bright, some days are quiet, and both are okay. I wanted to give you something that asks for nothing in return — just a tiny moment that belongs to you.</p><p>If you ever feel like sharing a silly story, a favorite song, or a thought you have been carrying, I would be happy to listen. I hope the world is gentle with you, Himchi.</p><p class="moon-signature">A little thought, just for you. ♡</p></article>
+        <div class="moon-photos" hidden><figure><img src="./assets/garden.webp" alt="An illustrated bunny among flowers"><figcaption>Little blooms</figcaption></figure><figure><img src="./assets/cafe.webp" alt="An illustrated cozy bunny café"><figcaption>Warm little joys</figcaption></figure></div>
+        <div class="moon-controls"></div><p id="moon-status" class="visually-hidden" aria-live="polite"></p>
+        <noscript><p>Enable JavaScript for the interactive blossom. The little universe is just below.</p></noscript>
+      </div>
+    </div>
+    <div class="moon-bottom"><div class="moon-chapters" aria-label="Journey chapters"><span class="current"></span><span></span><span></span><span></span><span></span></div><a href="#universe" class="moon-scroll">The rest of your universe <span>↓</span></a></div>
+  </section>
+  <header class="topbar" id="universe">
     <a class="brand" href="#home" aria-label="Little Universe home"><span class="brand-mark">✿</span><span>little universe<small> FOR HIMCHI</small></span></a>
-    <nav aria-label="Main navigation"><a href="#gifts">Gifts</a><a href="#worlds">Explore</a><a href="#mood">Check in</a><a href="#bunny">Bunny</a></nav>
+    <nav aria-label="Main navigation"><a href="#moonflower">Moonflower</a><a href="#gifts">Gifts</a><a href="#worlds">Explore</a><a href="#mood">Check in</a><a href="#bunny">Bunny</a></nav>
     <div class="top-actions">
       <div class="stars" aria-label="Stars collected"><span>✦</span> <strong id="star-count">0</strong></div>
       <button id="music-toggle" class="round-button" aria-label="Play original garden music" title="Original garden music">♫</button>

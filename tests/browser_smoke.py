@@ -22,7 +22,7 @@ url = f"http://127.0.0.1:{server.server_port}/"
 
 try:
     with sync_playwright() as p:
-        options = {"headless": True}
+        options = {"headless": True, "args":["--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]}
         chromium = os.environ.get("CHROMIUM_EXECUTABLE")
         if chromium:
             options["executable_path"] = chromium
@@ -31,6 +31,7 @@ try:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url)
+        page.get_by_role("link",name="Explore all gifts").click()
         expect(page.get_by_role("heading", name="Hey, Himchi. Come as you are.")).to_be_visible()
         assert page.locator(".hero-art img").evaluate("(el) => el.complete && el.naturalWidth > 0")
         expect(page.locator(".world-card")).to_have_count(17)

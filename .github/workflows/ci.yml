@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - uses: actions/setup-python@v5
@@ -22,6 +23,7 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_smoke.py
+      - run: python tests/moonflower_browser.py
       - name: Save browser layout screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -29,6 +31,9 @@ jobs:
           path: |
             /tmp/himchi-desktop.png
             /tmp/himchi-mobile.png
+            /tmp/himchi-moonflower-seed.png
+            /tmp/himchi-moonflower-bloom.png
+            /tmp/himchi-moonflower-mobile.png
             /tmp/himchi-gifts.png
             /tmp/himchi-lantern.png
             /tmp/himchi-mobile-letter.png
