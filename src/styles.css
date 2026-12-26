@@ -49,3 +49,5 @@ body.night .birthday-banner{background:linear-gradient(110deg,#44334a,#51324b);c
 @media(max-width:640px){.world-toolbar{gap:7px;align-items:flex-start;flex-wrap:wrap}.world-filters button{padding:7px 9px;font-size:.71rem;min-height:34px}.world-toolbar>.soft-button{padding:6px 10px;font-size:.71rem}.daily-banner{padding:17px;gap:12px;flex-wrap:wrap}.daily-banner>div:nth-child(2){flex:1 1 190px}.daily-banner h2{font-size:1.45rem}.daily-banner .primary{width:100%}.daily-art{font-size:2.3rem}.top-actions{gap:5px}.round-button{width:33px;height:33px;font-size:1.1rem}.stars{padding:5px 7px}}
 
 #dialog-toast{display:none;position:sticky;bottom:0;left:0;right:0;text-align:center;background:#795366;color:#fff8f5;border-radius:10px;padding:10px;margin-top:14px;font-size:.84rem;z-index:3}#dialog-toast.show{display:block}
+
+.cinema-poster{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:16px}

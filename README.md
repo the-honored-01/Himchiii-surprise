@@ -15,7 +15,7 @@ Open http://localhost:8000. Node 20+ is required for building/testing. For full 
 Create a public GitHub repository and push the contents of this directory to its main branch. In Settings → Pages, select **GitHub Actions** as the Source. The workflow runs unit and browser tests on push/PR and publishes main only after they pass. It builds a separate `dist/` folder with relative links, so project-subpath hosting works.
 
 ## Content
-Original AI-generated garden art and a silent animated garden film are bundled. Music links open Spotify search pages; no recordings are bundled. The mascot is fictional; the name is customizable. A gentle, indirect letter and rotating lantern notes are optional; no response is required. A February 26 birthday countdown switches to a celebratory room on the visitor’s local date. Static birthday content is not a private secret. The page requests that search engines not index it, but this does not restrict access to a public website or repository. No details about past relationships or real pet photos are published.
+Original garden and café art remain bundled. The previous garden-film asset is retained, but Dream Cinema is a placeholder and does not load or play a video. Music links open Spotify search pages; no Arijit Singh recordings are bundled. The mascot is fictional; the name is customizable. A gentle, indirect letter and rotating lantern notes are optional; no response is required. A February 26 birthday countdown switches to a celebratory room on the visitor’s local date. Static birthday content is not a private secret. The page requests that search engines not index it, but this does not restrict access to a public website or repository. No details about past relationships or real pet photos are published.
 
 ## Future releases
 More quiz packs, illustrated worlds, outfits, and narrative chapters can be added independently of the static foundation.
@@ -25,3 +25,6 @@ More quiz packs, illustrated worlds, outfits, and narrative chapters can be adde
 
 ## Version 1.3
 An optional three-chapter animated welcome, world filters, surprise room picker, daily three-star gift, twenty bunny outfits, and a short original AI-generated garden instrumental. The track starts only on an explicit click and can be paused anytime; the Spotify search links are separate.
+
+## Version 1.3.1
+Dream Cinema remains an accessible room, but no video is loaded or played. The original assets are unchanged. Future images may use properly licensed external rabbit photography, with attribution when required.

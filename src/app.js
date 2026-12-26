@@ -155,9 +155,10 @@ function galaxy(){
   render();actions(btn('Clear my wishes',()=>{state.wishes=[];save();render();status.textContent='Your sky is clear again.';},'soft-button'));
 }
 function cinema(){
-  shell('🎞️','Dream Cinema','A short, silent journey into the garden. A little moment of calm.');
-  const v=el('video','video');v.src='./assets/garden-film.mp4';v.poster='./assets/garden.webp';v.controls=true;v.playsInline=true;v.loop=true;v.muted=true;v.preload='metadata';v.setAttribute('aria-label','Original silent garden film');content.append(v);cleanups.push(()=>v.pause());
-  actions(btn('Play the garden film ▷',()=>{v.play().catch(()=>notify('Use the video controls to play.'));},'soft-button'));
+  shell('🎞️','Dream Cinema','A little movie room, saved for a special film someday.');
+  const poster=el('img','cinema-poster');poster.src='./assets/garden.webp';poster.alt='A bunny in a glowing flower garden';content.append(poster);
+  note('The cinema is waiting for its first proper film. For now, the rest of your little universe is ready to explore.');
+  actions(btn('Back to the universe ♡',()=>dialog.close(),'soft-button'));
 }
 function games(){
   shell('🎡','Joy Arcade','Fifteen little games, plenty of joy. Collect stars as you play.');
